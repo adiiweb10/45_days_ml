@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>45-day ML tracker</title>
+<meta name="claude:search" content="A 45-day study checklist for the CampusX 100 Days of Machine Learning series. Tick off videos, code and notes each day and watch the progress grid fill. Also a habit or course tracker.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f6fb;--card:#fff;--ink:#14213d;--mut:#5b6780;--line:#d5ddeb;--acc:#1f5fd1;--done:#168a5b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--card:#19233a;--ink:#e8edf8;--mut:#9aa7c2;--line:#2c3955;--acc:#7aa7ff;--done:#43c78f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1626;--card:#19233a;--ink:#e8edf8;--mut:#9aa7c2;--line:#2c3955;--acc:#7aa7ff;--done:#43c78f;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:16px;max-width:640px;margin:auto}
+h1{font-size:1.5rem;margin:0 0 4px}p{margin:0 0 12px;color:var(--mut)}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:12px 0 20px}
+#grid a{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);text-decoration:none;font-size:.8rem}
+#grid a.ok{background:var(--done);border-color:var(--done);color:var(--bg)}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+summary{padding:12px;cursor:pointer;font-weight:600}summary span{float:right;color:var(--mut);font-weight:400}
+label{display:flex;gap:10px;padding:9px 12px;border-top:1px solid var(--line)}
+input{width:20px;height:20px;accent-color:var(--done);flex:none}
+input:checked+b{text-decoration:line-through;color:var(--mut)}b{font-weight:400}
+</style></head><body>
+<h1>45-day ML tracker</h1><p id="total"></p><div id="grid"></div><main id="list"></main>
+<script>
+const days=[];
+function videos(a,b,from,to){const n=b-a+1,c=to-from+1;for(let i=0;i<c;i++){const s=a+Math.floor(i*n/c),e=a+Math.floor((i+1)*n/c)-1;days.push([e>s?`Watch CampusX Days ${s}–${e}`:`Watch CampusX Day ${s}`])}}
+function topic(t,c){for(let i=0;i<c;i++)days.push([`Watch 2–3 videos: ${t}`])}
+videos(22,34,1,5);videos(35,45,6,9);videos(46,47,10,11);videos(48,57,12,17);videos(58,60,18,20);
+topic('logistic regression, classification metrics',2);topic('decision trees, ensembles, random forest',6);topic('AdaBoost, K-means, gradient boosting, stacking',6);topic('SVM, KNN, Naive Bayes, XGBoost and remaining',5);
+['Project: choose a problem and dataset','Project: clean, explore and engineer features','Project: train, tune and evaluate','Revise feature engineering','Revise algorithms','Upload notes and project to GitHub'].forEach(t=>days.push([t]));
+days.forEach((d,i)=>{if(i<39)d.push('Type the code yourself','Write 5 lines of notes');if((i+1)%7==0)d.push('Weekly revision and clear backlog')});
+let done={};try{done=JSON.parse(localStorage.getItem('ml45')||'{}')||{}}catch(e){}
+const list=document.getElementById('list'),grid=document.getElementById('grid');
+days.forEach((d,i)=>{const el=document.createElement('details');el.id='d'+(i+1);
+el.innerHTML=`<summary>Day ${i+1}<span></span></summary>`+d.map((t,j)=>`<label><input type="checkbox" data-k="${i}-${j}"${done[i+'-'+j]?' checked':''}><b>${t}</b></label>`).join('');list.append(el);
+const a=document.createElement('a');a.href='#d'+(i+1);a.textContent=i+1;a.onclick=e=>{e.preventDefault();el.open=true;el.scrollIntoView()};grid.append(a)});
+function draw(){let n=0,t=0,full=0;days.forEach((d,i)=>{const k=d.filter((_,j)=>done[i+'-'+j]).length;n+=k;t+=d.length;const ok=k==d.length;full+=ok;grid.children[i].className=ok?'ok':'';list.children[i].querySelector('span').textContent=k+'/'+d.length});
+document.getElementById('total').textContent=`${full} of 45 days done, ${Math.round(n*100/t)}% of tasks`}
+list.onchange=e=>{done[e.target.dataset.k]=e.target.checked;try{localStorage.setItem('ml45',JSON.stringify(done))}catch(x){}draw()};
+draw();const first=[...grid.children].findIndex(a=>!a.className);if(first>=0)list.children[first].open=true;
+</script></body></html>
